@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="700" viewBox="0 0 960 700">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#331708"/><stop offset=".5" stop-color="#4a1f0d"/><stop offset="1" stop-color="#5f2a12"/>
+  </linearGradient></defs>
+  <rect width="960" height="700" fill="url(#bg)"/>
+  <path d="M0 8 Q 240 34 480 14 T 960 8" fill="none" stroke="#c98a4b" stroke-width="2"/>
+  <g>
+    <ellipse cx="90" cy="26" rx="15" ry="12" fill="#d64533"/><ellipse cx="210" cy="30" rx="15" ry="12" fill="#ff9f43"/>
+    <ellipse cx="330" cy="26" rx="15" ry="12" fill="#ffd166"/><ellipse cx="450" cy="30" rx="15" ry="12" fill="#d64533"/>
+    <ellipse cx="570" cy="26" rx="15" ry="12" fill="#ff9f43"/><ellipse cx="690" cy="30" rx="15" ry="12" fill="#ffd166"/>
+    <ellipse cx="810" cy="26" rx="15" ry="12" fill="#d64533"/>
+  </g>
+  <text x="24" y="78" fill="#fff6e8" font-size="25" font-weight="bold">梯坎夜市 · 小卖部对决（界面参考图）</text>
+  <rect x="700" y="52" width="110" height="36" rx="9" fill="none" stroke="#c98a4b"/>
+  <text x="722" y="76" fill="#fff6e8" font-size="15">新手引导</text>
+  <rect x="822" y="52" width="114" height="36" rx="9" fill="#ffd166"/>
+  <text x="838" y="76" fill="#4a1f0d" font-size="15" font-weight="bold">开始新对局</text>
+  <g font-size="13.5">
+    <rect x="24" y="96" width="300" height="52" rx="11" fill="rgba(255,159,67,.22)" stroke="#ffd166" stroke-width="2"/>
+    <text x="38" y="118" fill="#fff6e8" font-weight="bold">第1关 挑担货郎 · 24血 · 简单</text>
+    <text x="38" y="138" fill="#ffd9a8">低费小牌为主</text>
+    <rect x="336" y="96" width="300" height="52" rx="11" fill="rgba(255,246,232,.08)" stroke="#c98a4b"/>
+    <text x="350" y="118" fill="#fff6e8" font-weight="bold">第2关 夜市摊主 · 30血 · 普通</text>
+    <text x="350" y="138" fill="#ffd9a8">标准牌组，三流派齐全</text>
+    <rect x="648" y="96" width="288" height="52" rx="11" fill="rgba(255,246,232,.08)" stroke="#c98a4b"/>
+    <text x="662" y="118" fill="#fff6e8" font-weight="bold">第3关 便利店经理 Boss · 36血</text>
+    <text x="662" y="138" fill="#ffb3a3">技能「连锁店压价」明示</text>
+  </g>
+  <text x="24" y="172" fill="#ffd9a8" font-size="13">战绩 胜/负/平 · 当前连胜 · 关卡进度 0/3 · 三选一加卡</text>
+  <g font-size="12.5" font-weight="bold">
+    <rect x="24" y="182" width="240" height="26" rx="13" fill="#fde3dc" stroke="#d64533" stroke-width="2"/>
+    <text x="36" y="200" fill="#7c2415">麻辣（进攻/连锁）共鸣：敌英雄-1</text>
+    <rect x="276" y="182" width="240" height="26" rx="13" fill="#dcf3ee" stroke="#1e9e8a" stroke-width="2"/>
+    <text x="288" y="200" fill="#0d5c4f">清甜（回复/护盾）共鸣：护盾+2</text>
+    <rect x="528" y="182" width="220" height="26" rx="13" fill="#fdeed3" stroke="#e08a00" stroke-width="2"/>
+    <text x="540" y="200" fill="#7a4a00">烟火气（费用/过牌）共鸣：费用+1</text>
+  </g>
+  <rect x="24" y="220" width="640" height="168" rx="14" fill="rgba(43,20,7,.62)" stroke="rgba(255,183,102,.4)"/>
+  <text x="40" y="248" fill="#fff6e8" font-size="16" font-weight="bold">第 3 关 · 便利店经理（Boss）</text>
+  <text x="430" y="248" fill="#ffb3a3" font-size="14">生命 36/36 · 护盾 2 · 费用 4/4</text>
+  <rect x="40" y="258" width="608" height="34" rx="10" fill="rgba(214,69,51,.22)" stroke="#ff8fa3"/>
+  <text x="52" y="280" fill="#fff6e8" font-size="13.5">敌方意图：下回合预计打脸 7 点（场上攻击 5 + 直伤 2）；倾向：直伤抢血</text>
+  <g font-size="13" text-anchor="middle">
+    <rect x="56" y="302" width="104" height="72" rx="12" fill="#fff8e7"/><rect x="56" y="302" width="104" height="7" fill="#d64533"/>
+    <text x="108" y="334" fill="#3a2410" font-weight="bold">夜市烧烤王</text><text x="108" y="360" fill="#3a2410" font-size="18" font-weight="bold">6 / 5</text>
+    <rect x="176" y="302" width="104" height="72" rx="12" fill="#fff8e7" stroke="#ff8fa3" stroke-width="3"/><rect x="176" y="302" width="104" height="7" fill="#1e9e8a"/>
+    <text x="228" y="334" fill="#3a2410" font-weight="bold">麻将馆老板</text><text x="228" y="360" fill="#3a2410" font-size="18" font-weight="bold">4 / 5</text>
+  </g>
+  <rect x="24" y="398" width="640" height="52" rx="14" fill="rgba(43,20,7,.62)" stroke="rgba(255,183,102,.4)"/>
+  <text x="40" y="420" fill="#fff6e8" font-size="14" font-weight="bold">本回合出牌顺序（连锁条）</text>
+  <g font-size="12.5">
+    <rect x="40" y="426" width="150" height="20" rx="10" fill="rgba(255,246,232,.15)" stroke="#e08a00"/>
+    <text x="52" y="440" fill="#fff6e8">第1张 一分钱硬糖（首张）</text>
+    <text x="196" y="440" fill="#ffd166" font-weight="bold">→</text>
+    <rect x="214" y="426" width="170" height="20" rx="10" fill="#ffd166"/>
+    <text x="226" y="440" fill="#4a1f0d" font-weight="bold">第2张 花椒油瓶（连锁环）</text>
+  </g>
+  <rect x="24" y="460" width="640" height="150" rx="14" fill="rgba(43,20,7,.62)" stroke="rgba(255,183,102,.4)"/>
+  <text x="40" y="486" fill="#fff6e8" font-size="15" font-weight="bold">手牌（点选看预览，再点「打出」）</text>
+  <rect x="540" y="466" width="108" height="36" rx="9" fill="#ffd166"/>
+  <text x="562" y="490" fill="#4a1f0d" font-size="15" font-weight="bold">结束回合</text>
+  <g font-size="12.5">
+    <rect x="44" y="500" width="124" height="96" rx="12" fill="#fffdf6" stroke="#d64533" stroke-width="3"/>
+    <circle cx="44" cy="500" r="14" fill="#ff9f43"/><text x="44" y="506" fill="#4a1f0d" text-anchor="middle" font-weight="bold">1</text>
+    <rect x="56" y="508" width="100" height="30" rx="7" fill="#fde3dc"/>
+    <text x="56" y="554" fill="#33200e" font-weight="bold">花椒油瓶 1费</text>
+    <text x="56" y="572" fill="#d64533" font-weight="bold">麻辣 · 进攻/连锁</text>
+    <text x="56" y="588" fill="#7b2d8b" font-weight="bold">连锁：敌方英雄-1</text>
+    <rect x="184" y="500" width="124" height="96" rx="12" fill="#fffdf6" stroke="#1e9e8a" stroke-width="3" opacity=".92"/>
+    <circle cx="184" cy="500" r="14" fill="#ff9f43"/><text x="184" y="506" fill="#4a1f0d" text-anchor="middle" font-weight="bold">2</text>
+    <rect x="196" y="508" width="100" height="30" rx="7" fill="#dcf3ee"/>
+    <text x="196" y="554" fill="#33200e" font-weight="bold">冰粉摊阿姨 2/3</text>
+    <text x="196" y="572" fill="#1e9e8a" font-weight="bold">清甜 · 回复/护盾</text>
+    <text x="196" y="588" fill="#7b2d8b" font-weight="bold">连锁：护盾+2</text>
+    <rect x="324" y="500" width="300" height="96" rx="12" fill="rgba(255,209,102,.14)" stroke="#ffd166" stroke-dasharray="5 4"/>
+    <text x="338" y="524" fill="#ffd166" font-weight="bold">预览「花椒油瓶」</text>
+    <text x="338" y="546" fill="#fff6e8">费用 1 → 打出后剩 2 点</text>
+    <text x="338" y="566" fill="#fff6e8">连锁触发：敌方英雄 -1，预计打脸合计 3 点</text>
+    <rect x="500" y="550" width="108" height="34" rx="9" fill="#ffd166"/>
+    <text x="518" y="573" fill="#4a1f0d" font-weight="bold">打出这张牌</text>
+  </g>
+  <rect x="680" y="220" width="256" height="390" rx="14" fill="rgba(43,20,7,.62)" stroke="rgba(255,183,102,.4)"/>
+  <text x="696" y="248" fill="#fff6e8" font-size="16" font-weight="bold">战报</text>
+  <text x="800" y="248" fill="#ffd9a8" font-size="12">下个事件：第4回合</text>
+  <g fill="#ffd9a8" font-size="13">
+    <text x="696" y="278">— 你的回合（第 3 回合）—</text>
+    <text x="696" y="302">你 打出「一分钱硬糖」（烟火气）</text>
+    <text x="696" y="326">你 打出「花椒油瓶」（麻辣）</text>
+    <text x="696" y="350">连锁触发（第1环）</text>
+    <text x="696" y="374">夜市事件「人流高峰」</text>
+    <text x="696" y="398">护盾抵挡了 2 点</text>
+  </g>
+  <text x="24" y="648" fill="#ffd9a8" font-size="12.5">配色：暖橙 #ff9f43 · 灯笼红 #d64533 · 招牌黄 #ffd166 · 清甜青 #1e9e8a · 可行动绿 #7bf1a8（原创线框，无第三方素材）</text>
+  <text x="24" y="672" fill="#ffd9a8" font-size="12.5">布局：灯笼串/标题/三关选择/战绩/流派图例 → 敌方+意图 → 连锁条 → 我方+大招 → 手牌+预览 → 右侧战报</text>
+</svg>

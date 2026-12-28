@@ -1,0 +1,535 @@
+{
+  "note": "原创卡牌数据表，《梯坎夜市·小卖部对决》：三流派（麻辣=进攻/连锁，清甜=回复/护盾，烟火气=费用/过牌），每派6张。由参考成品引擎卡池导出，与成品逐字段一致。",
+  "factions": {
+    "mala": {
+      "id": "mala",
+      "name": "麻辣",
+      "role": "进攻 / 连锁",
+      "color": "#d64533",
+      "soft": "#fde3dc",
+      "resonance": "敌方英雄受到 1 点伤害（护盾可抵）"
+    },
+    "qingtian": {
+      "id": "qingtian",
+      "name": "清甜",
+      "role": "回复 / 护盾",
+      "color": "#1e9e8a",
+      "soft": "#dcf3ee",
+      "resonance": "你的英雄获得 2 点护盾"
+    },
+    "yanhuo": {
+      "id": "yanhuo",
+      "name": "烟火气",
+      "role": "费用 / 过牌",
+      "color": "#e08a00",
+      "soft": "#fdeed3",
+      "resonance": "本回合费用 +1"
+    }
+  },
+  "cards": [
+    {
+      "id": "c01",
+      "faction": "qingtian",
+      "name": "守店煤球猫",
+      "cost": 1,
+      "type": "minion",
+      "atk": 1,
+      "hp": 2,
+      "keywords": [
+        "taunt"
+      ],
+      "text": "嘲讽。守在柜台前，谁来先过它。",
+      "chain": {
+        "kind": "shield",
+        "amount": 2
+      }
+    },
+    {
+      "id": "c02",
+      "faction": "qingtian",
+      "name": "冰粉摊阿姨",
+      "cost": 2,
+      "type": "minion",
+      "atk": 2,
+      "hp": 3,
+      "keywords": [],
+      "text": "上场：英雄回复2点并获得2点护盾。",
+      "onPlay": {
+        "kind": "healShield",
+        "heal": 2,
+        "shield": 2
+      },
+      "chain": {
+        "kind": "shield",
+        "amount": 2
+      }
+    },
+    {
+      "id": "c08",
+      "faction": "qingtian",
+      "name": "麻将馆老板",
+      "cost": 4,
+      "type": "minion",
+      "atk": 4,
+      "hp": 5,
+      "keywords": [
+        "taunt"
+      ],
+      "text": "嘲讽。",
+      "chain": {
+        "kind": "healShield",
+        "heal": 2,
+        "shield": 3
+      }
+    },
+    {
+      "id": "c12",
+      "faction": "qingtian",
+      "name": "防空洞凉面师傅",
+      "cost": 6,
+      "type": "minion",
+      "atk": 5,
+      "hp": 8,
+      "keywords": [
+        "taunt"
+      ],
+      "text": "嘲讽。",
+      "chain": {
+        "kind": "healShield",
+        "heal": 2,
+        "shield": 4
+      }
+    },
+    {
+      "id": "c16",
+      "faction": "qingtian",
+      "name": "竹椅阵",
+      "cost": 3,
+      "type": "spell",
+      "text": "召唤两个1/3嘲讽竹椅。",
+      "effect": {
+        "kind": "summonMany",
+        "count": 2,
+        "atk": 1,
+        "hp": 3,
+        "name": "竹椅",
+        "keywords": [
+          "taunt"
+        ]
+      },
+      "chain": {
+        "kind": "shield",
+        "amount": 3
+      }
+    },
+    {
+      "id": "c18",
+      "faction": "qingtian",
+      "name": "修鞋匠老周",
+      "cost": 3,
+      "type": "minion",
+      "atk": 2,
+      "hp": 4,
+      "keywords": [],
+      "text": "上场：我方随从+0/+2。",
+      "onPlay": {
+        "kind": "buffAll",
+        "atk": 0,
+        "hp": 2
+      },
+      "chain": {
+        "kind": "shield",
+        "amount": 3
+      }
+    },
+    {
+      "id": "c03",
+      "faction": "mala",
+      "name": "挑担棒棒军",
+      "cost": 2,
+      "type": "minion",
+      "atk": 3,
+      "hp": 2,
+      "keywords": [
+        "charge"
+      ],
+      "text": "急送：上场即可攻击。",
+      "chain": {
+        "kind": "buffRandom",
+        "atk": 1,
+        "hp": 1
+      }
+    },
+    {
+      "id": "c04",
+      "faction": "mala",
+      "name": "花椒油瓶",
+      "cost": 1,
+      "type": "spell",
+      "text": "对敌方英雄造成2点伤害。",
+      "effect": {
+        "kind": "damageHero",
+        "amount": 2
+      },
+      "chain": {
+        "kind": "damageHero",
+        "amount": 1
+      }
+    },
+    {
+      "id": "c06",
+      "faction": "mala",
+      "name": "梯坎滑板少年",
+      "cost": 3,
+      "type": "minion",
+      "atk": 3,
+      "hp": 3,
+      "keywords": [
+        "charge"
+      ],
+      "text": "急送。",
+      "chain": {
+        "kind": "damageRandomEnemyMinion",
+        "amount": 1
+      }
+    },
+    {
+      "id": "c10",
+      "faction": "mala",
+      "name": "暴雨收摊令",
+      "cost": 5,
+      "type": "spell",
+      "text": "对所有敌方随从造成3点伤害。",
+      "effect": {
+        "kind": "damageAllEnemyMinions",
+        "amount": 3
+      },
+      "chain": {
+        "kind": "damageHero",
+        "amount": 2
+      }
+    },
+    {
+      "id": "c11",
+      "faction": "mala",
+      "name": "夜市烧烤王",
+      "cost": 5,
+      "type": "minion",
+      "atk": 6,
+      "hp": 5,
+      "keywords": [],
+      "text": "上场：对敌方英雄造成2点。",
+      "onPlay": {
+        "kind": "damageHero",
+        "amount": 2
+      },
+      "chain": {
+        "kind": "damageAllEnemyMinions",
+        "amount": 1
+      }
+    },
+    {
+      "id": "c17",
+      "faction": "mala",
+      "name": "雾都晨跑团",
+      "cost": 4,
+      "type": "spell",
+      "text": "召唤三个2/1晨跑者。",
+      "effect": {
+        "kind": "summonMany",
+        "count": 3,
+        "atk": 2,
+        "hp": 1,
+        "name": "晨跑者"
+      },
+      "chain": {
+        "kind": "damageHero",
+        "amount": 1
+      }
+    },
+    {
+      "id": "c05",
+      "faction": "yanhuo",
+      "name": "老荫茶大壶",
+      "cost": 2,
+      "type": "spell",
+      "text": "抽2张牌。",
+      "effect": {
+        "kind": "draw",
+        "amount": 2
+      },
+      "chain": {
+        "kind": "healHero",
+        "amount": 2
+      }
+    },
+    {
+      "id": "c07",
+      "faction": "yanhuo",
+      "name": "招牌霓虹灯",
+      "cost": 3,
+      "type": "spell",
+      "text": "我方所有随从+1/+1。",
+      "effect": {
+        "kind": "buffAll",
+        "atk": 1,
+        "hp": 1
+      },
+      "chain": {
+        "kind": "draw",
+        "amount": 1
+      }
+    },
+    {
+      "id": "c09",
+      "faction": "yanhuo",
+      "name": "索道缆车员",
+      "cost": 4,
+      "type": "minion",
+      "atk": 5,
+      "hp": 4,
+      "keywords": [],
+      "text": "上场：召唤一个2/2的缆车车厢。",
+      "onPlay": {
+        "kind": "summon",
+        "atk": 2,
+        "hp": 2,
+        "name": "缆车车厢"
+      },
+      "chain": {
+        "kind": "buffRandom",
+        "atk": 2,
+        "hp": 0
+      }
+    },
+    {
+      "id": "c13",
+      "faction": "yanhuo",
+      "name": "嘉陵江夜航船长",
+      "cost": 7,
+      "type": "minion",
+      "atk": 8,
+      "hp": 7,
+      "keywords": [
+        "charge"
+      ],
+      "text": "急送。",
+      "chain": {
+        "kind": "draw",
+        "amount": 2
+      }
+    },
+    {
+      "id": "c14",
+      "faction": "yanhuo",
+      "name": "整条梯坎的招牌",
+      "cost": 8,
+      "type": "minion",
+      "atk": 9,
+      "hp": 9,
+      "keywords": [
+        "taunt"
+      ],
+      "text": "嘲讽。上场：抽2张。",
+      "onPlay": {
+        "kind": "draw",
+        "amount": 2
+      },
+      "chain": {
+        "kind": "buffAll",
+        "atk": 2,
+        "hp": 2
+      }
+    },
+    {
+      "id": "c15",
+      "faction": "yanhuo",
+      "name": "一分钱硬糖",
+      "cost": 0,
+      "type": "spell",
+      "text": "抽1张牌。",
+      "effect": {
+        "kind": "draw",
+        "amount": 1
+      },
+      "chain": {
+        "kind": "healHero",
+        "amount": 1
+      }
+    }
+  ],
+  "defaultDeck": [
+    "c01",
+    "c01",
+    "c02",
+    "c02",
+    "c03",
+    "c03",
+    "c04",
+    "c04",
+    "c05",
+    "c06",
+    "c06",
+    "c07",
+    "c08",
+    "c09",
+    "c10",
+    "c11",
+    "c12",
+    "c13",
+    "c15",
+    "c15",
+    "c16",
+    "c17",
+    "c18",
+    "c14",
+    "c05"
+  ],
+  "levels": [
+    {
+      "level": 1,
+      "name": "挑担货郎",
+      "hp": 24,
+      "difficulty": "easy",
+      "deckNote": "低费小牌为主，没有大招牌",
+      "bossSkill": null,
+      "deck": [
+        "c15",
+        "c15",
+        "c01",
+        "c01",
+        "c04",
+        "c04",
+        "c02",
+        "c02",
+        "c03",
+        "c03",
+        "c05",
+        "c05",
+        "c16",
+        "c16",
+        "c18",
+        "c18",
+        "c06",
+        "c06",
+        "c07",
+        "c07",
+        "c08",
+        "c09",
+        "c17",
+        "c10",
+        "c11"
+      ]
+    },
+    {
+      "level": 2,
+      "name": "夜市摊主",
+      "hp": 30,
+      "difficulty": "normal",
+      "deckNote": "标准牌组，三流派齐全",
+      "bossSkill": null,
+      "deck": [
+        "c01",
+        "c01",
+        "c02",
+        "c02",
+        "c03",
+        "c03",
+        "c04",
+        "c04",
+        "c05",
+        "c06",
+        "c06",
+        "c07",
+        "c08",
+        "c09",
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c15",
+        "c15",
+        "c16",
+        "c17",
+        "c18",
+        "c14",
+        "c05"
+      ]
+    },
+    {
+      "level": 3,
+      "name": "便利店经理",
+      "hp": 36,
+      "difficulty": "hard",
+      "deckNote": "高费强牌拉满，攻势凶猛",
+      "bossSkill": {
+        "name": "连锁店压价",
+        "text": "每回合开始：对你造成 1 点伤害（护盾可抵），并为自己获得 2 点护盾。"
+      },
+      "deck": [
+        "c03",
+        "c03",
+        "c04",
+        "c04",
+        "c06",
+        "c06",
+        "c11",
+        "c11",
+        "c10",
+        "c10",
+        "c08",
+        "c08",
+        "c12",
+        "c12",
+        "c09",
+        "c09",
+        "c17",
+        "c17",
+        "c13",
+        "c14",
+        "c07",
+        "c05",
+        "c16",
+        "c02",
+        "c01"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "price_up",
+      "name": "涨价风波",
+      "text": "物价上涨：你本回合费用 -1，对手下回合费用 -1。"
+    },
+    {
+      "id": "blackout",
+      "name": "停电熄灯",
+      "text": "整条梯坎停电：双方所有随从攻击 -1（最低 0）。"
+    },
+    {
+      "id": "crowd",
+      "name": "人流高峰",
+      "text": "夜市人流高峰：双方各抽 1 张牌。"
+    },
+    {
+      "id": "promo",
+      "name": "夜市大促",
+      "text": "大促开张：你本回合费用 +2，对手下回合费用 +2。"
+    },
+    {
+      "id": "spice",
+      "name": "辣味飘香",
+      "text": "辣椒面飘满整条街：双方英雄各受 2 点伤害（护盾可抵）。"
+    },
+    {
+      "id": "ice",
+      "name": "冰粉派送",
+      "text": "街坊派送冰粉：双方英雄各回复 3 点并获得 2 点护盾。"
+    }
+  ],
+  "ultimate": {
+    "name": "整条梯坎亮灯",
+    "threshold": 10,
+    "text": "对敌方英雄造成 5 点、敌方随从全体 2 点；你回复 4 点、获得 4 点护盾并抽 1 张。每局只能用一次。"
+  }
+}
