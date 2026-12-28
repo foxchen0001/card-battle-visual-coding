@@ -1,0 +1,7 @@
+<view class="page"><view class="title">我的订单</view>
+  <view class="empty" wx:if="{{orders.length===0}}"><view class="empty-emoji">📋</view><view>还没有订单</view><button class="btn" bindtap="goIndex">去下第一单</button></view>
+  <view class="card" wx:for="{{orders}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
+    <view class="row"><text class="name">{{item.id}}</text><text class="tag">{{item.statusText}}</text></view>
+    <view class="desc">{{item.items.length}} 种商品 · 自提：巷子口自提点</view>
+    <view class="row"><text class="desc">{{item.createdAt}}</text><text class="price">¥{{item.totalYuan}}</text></view></view>
+</view>

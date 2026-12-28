@@ -1,0 +1,1 @@
+const app=getApp();Page({data:{orders:[]},onShow(){this.setData({orders:app.globalData.store.listOrders(app.globalData.userId)});},goIndex(){wx.navigateTo({url:'/pages/index/index'});},goDetail(e){wx.navigateTo({url:'/pages/order-detail/order-detail?id='+e.currentTarget.dataset.id});}});

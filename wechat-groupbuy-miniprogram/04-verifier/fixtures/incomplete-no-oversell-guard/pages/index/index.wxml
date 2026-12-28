@@ -1,0 +1,10 @@
+<view class="page">
+  <view class="hero"><view class="hero-title">梯坎团长 · 巷子口自提点</view><view class="hero-sub">山城老街 3 巷口 · 07:00-21:00 · 团长阿梅</view><view class="hero-tip">今天下单，明天巷子口自提，不用爬梯坎去菜市场啦</view></view>
+  <view class="card" wx:for="{{products}}" wx:key="id">
+    <view class="row"><text class="name">{{item.name}}</text><text class="tag warn" wx:if="{{item.lowStock}}">库存紧张 · 只剩{{item.stock}}{{item.unit}}</text><text class="tag grey" wx:if="{{item.soldOut}}">已售罄</text></view>
+    <view class="desc">{{item.desc}}</view>
+    <view class="row"><text class="price">¥{{item.priceYuan}}<text class="unit">/{{item.unit}}</text></text>
+    <button class="btn {{item.soldOut?'btn-disabled':''}}" disabled="{{item.soldOut}}" bindtap="addToCart" data-id="{{item.id}}">{{item.soldOut?'卖完了，明天再来':'加入购物车'}}</button></view>
+  </view>
+  <view class="cartbar" bindtap="goCart">购物车 {{cartCount}} 件 · ¥{{cartYuan}} · 去结算 ›</view>
+</view>

@@ -1,0 +1,20 @@
+.page{padding:24rpx;background:#FFF8F0;min-height:100vh;box-sizing:border-box}
+.hero{background:linear-gradient(135deg,#E86A33,#F2A03D);border-radius:24rpx;padding:36rpx 28rpx;color:#fff;margin-bottom:24rpx}
+.hero-title{font-size:40rpx;font-weight:700}.hero-sub{font-size:26rpx;opacity:.92;margin-top:8rpx}.hero-tip{font-size:24rpx;opacity:.85;margin-top:12rpx}
+.title{font-size:38rpx;font-weight:700;color:#5B3A29;margin:8rpx 0 24rpx}
+.card{background:#fff;border-radius:20rpx;padding:24rpx;margin-bottom:20rpx;box-shadow:0 4rpx 16rpx rgba(180,110,60,.08)}
+.row{display:flex;justify-content:space-between;align-items:center;margin:6rpx 0}
+.name{font-size:30rpx;font-weight:600;color:#3D2C22}.desc{font-size:24rpx;color:#9A8578;margin:6rpx 0}
+.price{color:#E86A33;font-size:32rpx;font-weight:700}.price.big{font-size:40rpx}.unit{font-size:22rpx;color:#9A8578}
+.tag{background:#FFF0E2;color:#E86A33;font-size:22rpx;padding:4rpx 14rpx;border-radius:999rpx}
+.tag.warn{background:#FFE3E0;color:#D64541}.tag.grey{background:#EEE;color:#999}
+.btn{background:#E86A33;color:#fff;border-radius:999rpx;font-size:26rpx;padding:0 28rpx}
+.btn-block{width:100%;margin-top:16rpx}.btn-disabled{background:#D8CFC8!important;color:#fff}
+.btn-ghost{background:#FFF0E2;color:#E86A33;border-radius:999rpx;font-size:24rpx;margin-top:10rpx}
+.cartbar{position:sticky;bottom:24rpx;background:#3D2C22;color:#fff;border-radius:999rpx;padding:24rpx 32rpx;font-size:28rpx;text-align:center}
+.empty{text-align:center;padding:80rpx 0;color:#5B3A29}.empty-emoji{font-size:80rpx;margin-bottom:16rpx}
+.stepper{display:flex;align-items:center;gap:16rpx}.stepper button{width:56rpx;height:56rpx;border-radius:50%;background:#FFF0E2;color:#E86A33}
+.input{border:2rpx solid #F0E2D6;border-radius:16rpx;padding:20rpx;margin-bottom:16rpx;font-size:28rpx}
+.center{text-align:center}.total{border-top:2rpx dashed #F0E2D6;padding-top:16rpx;margin-top:12rpx}
+.timeline{margin-top:12rpx}.tl-item{display:flex;gap:16rpx;padding:12rpx 0;border-left:4rpx solid #F2C9A4;margin-left:10rpx;padding-left:24rpx;position:relative}
+.tl-dot{width:18rpx;height:18rpx;border-radius:50%;background:#E86A33;position:absolute;left:-11rpx;top:20rpx}
