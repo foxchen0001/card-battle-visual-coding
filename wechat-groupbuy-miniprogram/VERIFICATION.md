@@ -403,3 +403,136 @@ PASS P01 性能:200次下单+查询在2秒内完成
 
 ## 结论
 参考解 48/48 全过 exit 0；初始 workspace 与两份不完整实现均 exit 1 并给出具体失败项；verifier 共 48 项（功能33+回归8+交互6+性能1）≥30。
+
+## v2 返工版复跑（2026-12-29，微信开发者工具预览后修 3 处体验问题）
+
+预览发现：首页无「我的订单/登录」入口、地址点选不返回、订单时间显示 UTC 原始串。v2 修复后 verifier 新增交互断言 I07-I09，总数 48→51 项（功能33+回归8+交互9+性能1）。真实输出摘要（Node v24.22.1）：
+
+```
+$ node 03-reference-solution/demo.js        # exit 0
+下单: ord-0002 ¥35.70 待付款 | 重复点同一单: true duplicated=true | p1库存: 18
+超卖拦截: OUT_OF_STOCK 「梯坎腊肉 500g」只剩 3 块了，少买一点或等下一团
+状态流转→ 已付款·等团长备货 → 团长正在分拣 → 已到自提点·请来取 → 已自提
+
+$ node 04-verifier/verifier.js 03-reference-solution   # exit 0
+PASS I07 首页含我的订单/登录入口并跳转对应页
+PASS I08 地址页点选即设默认并返回
+PASS I09 订单时间本地格式化显示(非UTC原始串)
+结果: 51 通过 / 0 失败 / 共 51 项
+VERDICT: PASS
+
+$ node 04-verifier/verifier.js 02-initial-workspace    # exit 1（TODO 未实现，22/51；地址模块完整含 I08）
+$ node 04-verifier/verifier.js 04-verifier/fixtures/incomplete-no-idempotency   # exit 1，48/51，仅 F23/F24/F25
+$ node 04-verifier/verifier.js 04-verifier/fixtures/incomplete-no-oversell-guard # exit 1，45/51，仅 F13/F17-F20/F22
+JS 语法: 44 个文件 node --check 失败 0；JSON: 36 个文件解析失败 0
+干净目录复现: /tmp 全新复制 verifier 51/51 exit 0，demo exit 0
+时间格式化示例: 2026-12-28T15:51:51.330Z → 2026-12-28 23:51:51（Asia/Shanghai 本地时间）
+```
+
+## v3 返工版复跑（2026-12-31，买家退回第1轮：交互验证须行为级）
+买家意见：I01-I06 只查关键词，未验证点击跳转、下单后库存/订单状态同步、重复点击阻断。
+v3 改动：verifier 交互段改为离线行为模拟（假 wx/App/Page 真实加载页面 JS，模拟点击/跳转/setData，
+断言库存/订单/购物车同步），I01-I12 共12项，总数 51→54；新增两份对照 fixture
+（incomplete-missing-navigation 缺失跳转、incomplete-state-desync 状态不同步）；
+参考解补售罄/超库存加购守卫。页面逻辑其余沿用 v2（已微信开发者工具逐页预览）。
+
+真实输出摘要（Node v24.22.1，2026-12-31）：
+```
+$ node 04-verifier/verifier.js 03-reference-solution   # exit 0
+PASS I02 首页onShow真实加载商品含售罄/低库存标记
+PASS I03 点击加购更新购物车计数/金额,售罄加购被阻断
+PASS I04 首页点击跳转购物车/订单/登录页
+PASS I05 购物车增减同步金额,减到0移除,跳转结算
+PASS I06 结算页显示明细/默认地址,地址点选设默认并返回后同步
+PASS I07 提交下单跳转详情且库存/订单/购物车同步
+PASS I08 重复点击提交被阻断只生成一单只扣一次库存
+PASS I09 订单列表/详情真实显示订单与本地时间,点击跳转详情
+PASS I10 登录页错密不跳转,正确登录同步用户并返回
+PASS I11 订单状态流转后列表/详情同步新状态与时间线
+PASS I12 空购物车提交被阻断不生成订单不跳转详情
+结果: 54 通过 / 0 失败 / 共 54 项
+VERDICT: PASS
+
+$ node 04-verifier/verifier.js 04-verifier/fixtures/incomplete-missing-navigation # exit 1，52/54
+FAIL I04 首页点击跳转购物车/订单/登录页 — 未跳转购物车
+FAIL I07 提交下单跳转详情且库存/订单/购物车同步 — 未跳转订单详情
+$ node 04-verifier/verifier.js 04-verifier/fixtures/incomplete-state-desync       # exit 1，52/54
+FAIL I07 提交下单跳转详情且库存/订单/购物车同步 — 下单后订单数 期望 1 实际 0
+FAIL I08 重复点击提交被阻断只生成一单只扣一次库存 — 连点生成多单 期望 1 实际 0（订单未同步到 app store）
+$ node 04-verifier/verifier.js 04-verifier/fixtures/incomplete-no-idempotency   # exit 1，51/54，仅 F23/F24/F25
+$ node 04-verifier/verifier.js 04-verifier/fixtures/incomplete-no-oversell-guard # exit 1，48/54，仅 F13/F17-F20/F22
+$ node 04-verifier/verifier.js 02-initial-workspace    # exit 1，20/54（TODO 未实现）
+$ node 03-reference-solution/demo.js                  # exit 0
+JS 语法: 64 文件 node --check 失败 0；JSON: 54 文件解析失败 0
+干净目录复现: /tmp 全新复制 verifier 54/54 exit 0，demo exit 0
+密钥扫描: 无真实凭证（仅合成演示账号 demo123）
+文件数: 213
+```
+
+## v4 优化轮复跑（2026-12-31，用户要求加难度+优化界面，学习同类做法只学方法）
+加难：取消/退款回补只回一次、满减券（门槛/无效整单拒绝不扣库存、预览=实付）、自提时段容量、
+删默认地址顺延、6位核销码、超时关单幂等、价格快照；verifier 54→75 项（F49+R8+I17+P1），
+新增 incomplete-no-restock 对照 fixture（共五份）。界面：状态徽标/库存条/时段chips/券预览/空状态/取消入口/取货码。
+```
+$ node 03-reference-solution/demo.js        # exit 0（含用券下单¥46.90、取消回补）
+$ node 04-verifier/verifier.js 03-reference-solution   # exit 0，75/75 VERDICT: PASS
+$ node 04-verifier/verifier.js 02-initial-workspace     # exit 1（TODO 未实现）
+$ fixtures: missing-navigation 72/75(I04/I07/I14) no-idempotency 71/75(F23-25/F45)
+  no-oversell 69/75(F13/F17-F20/F22) no-restock 70/75(F34/F35/F48/F49/I15) state-desync 72/75(I07/I08/I14)
+JS 74 文件 node --check 失败 0；JSON 63 文件解析失败 0；密钥扫描无真实凭证
+干净目录 /tmp 全新复制 verifier 75/75 exit 0；题包文件数 247
+```
+
+## v5 优化轮复跑（2026-12-31，能优化就优化+全面 bug 排查）
+学习吸收：社区团购成团判定/截团解散；性质测试固定种子随机序列查库存守恒。
+新增成团判定/截团解散、异常输入友好拒绝、深拷贝、幂等键刷新、详情空状态；
+verifier 75→86 项（F57+R8+I19+P2），新增 incomplete-no-group-dissolve 对照（共六份）。
+```
+$ node 03-reference-solution/demo.js        # exit 0（含成团进度）
+$ node 04-verifier/verifier.js 03-reference-solution   # exit 0，86/86 VERDICT: PASS（200单22ms，1000单+列表29ms）
+$ node 04-verifier/verifier.js 02-initial-workspace     # exit 1，21/86（TODO 未实现）
+$ fixtures: missing-navigation 85/86(I04) no-group-dissolve 85/86(F51) no-idempotency 82/86(F23-25/F45)
+  no-oversell 79/86(F13/F17-F20/F22/F53) no-restock 79/86(F34/F35/F48/F49/F51/F53/I15) state-desync 82/86(I07/I08/I14/I18)
+JS 84 文件 node --check 失败 0；JSON 72 文件解析失败 0；密钥扫描无真实凭证
+干净目录 /tmp 全新复制 verifier 86/86 exit 0，demo exit 0；题包文件数 281
+界面预览：PC 离线，7 页等效渲染截图见 ../预览截图-等效渲染/（非开发者工具截图，已标注）
+```
+
+## v6 复跑（2026-12-31，第6轮守卫与隔离）
+- 参考解 94/94 exit0（200单 6ms、1000单+列表 25ms）；demo exit0；干净目录复现 94/94。
+- 初始版 21/94 exit1；七 fixture 全 exit1：missing-navigation 93/94（I04）、no-group-dissolve 92/94（F51/F58）、
+  no-idempotency 87/94（F23-F25/F45/F58-F60）、no-oversell 86/94、no-restock 87/94、
+  no-v6-guards 90/94（F58/F59/F61/F63）、state-desync 90/94（I07/I08/I14/I18）。
+- JS 95 文件语法 0 失败、JSON 81 解析 0 失败、密钥扫描无真实凭证、题包 316 文件。
+
+## v7 复跑（2026-12-31，第7轮防套利与会话安全）
+- 参考解 101/101 exit0；demo exit0；干净目录复现 101/101。
+- 初始版 21/101 exit1；八 fixture 全 exit1 且失败精准：missing-navigation 100/101（I04）、
+  no-group-dissolve 98/101（F51/F52/F58）、no-idempotency 95/101（F23-F25/F45/F60/F66）、
+  no-oversell 93/101、no-restock 94/101、no-v6-guards 97/101（F58/F59/F61/F63）、
+  no-v7-guards 94/101（F65-F71）、state-desync 97/101（I07/I08/I14/I18）。
+- JS 106 文件语法 0 失败、JSON 90 解析 0 失败、密钥扫描无真实凭证、题包 351 文件。
+
+## v8 复跑（2026-12-31 对抗守卫轮）
+- 参考解 108/108 exit0（F78+R8+I20+P2）；demo exit0；干净目录复现 108/108。
+- 对抗探针清单 04-verifier/adversarial-probes.js：8类18项全过 exit0。
+- 初始版 21/108 exit1；九 fixture 全 exit1：missing-navigation 100/108、no-group-dissolve 98/108、
+  no-idempotency 95/108、no-oversell 93/108、no-restock 94/108、no-v6-guards 97/108、
+  no-v7-guards 94/108、no-v8-guards 101/108（恰失败 F72-F78）、state-desync 97/108。
+- JS118/JSON99 语法解析 0 失败；密钥扫描无真实凭证（仅合成演示账号）。
+
+## v9 复跑（2026-12-31 类型伪装与种子完整性轮）
+- 参考解 115/115 exit0（F85+R8+I20+P2）；demo exit0；干净目录复现 115/115。
+- 对抗探针 04-verifier/adversarial-probes.js：8类25项全过 exit0。
+- 初始版 21/115 exit1；十 fixture 全 exit1：missing-navigation 100/115、no-group-dissolve 98/115、
+  no-idempotency 95/115、no-oversell 93/115、no-restock 94/115、no-v6-guards 97/115、
+  no-v7-guards 94/115、no-v8-guards 101/115、no-v9-guards 108/115（恰失败 F79-F85）、state-desync 97/115。
+- JS129/JSON108 语法解析 0 失败；密钥扫描无真实凭证（仅合成演示账号）；题包 422 文件。
+
+## v10 复跑（2026-12-31 种子形状与资源上限轮）
+- 参考解 121/121 exit0（F91+R8+I20+P2；200单 129ms、1000单+列表 806ms）；demo exit0；干净目录复现 121/121（1000单 775ms）。
+- 对抗探针 04-verifier/adversarial-probes.js：8类32项全过 exit0。
+- 初始版 21/121 exit1；十一 fixture 全 exit1：missing-navigation 100/121、no-group-dissolve 98/121、
+  no-idempotency 95/121、no-oversell 93/121、no-restock 94/121、no-v6-guards 97/121、
+  no-v7-guards 94/121、no-v8-guards 101/121、no-v9-guards 107/121、no-v10-guards 114/121（恰失败 F86-F91+P02）、state-desync 97/121。
+- JS139/JSON117 语法解析 0 失败；密钥扫描无真实凭证（仅合成演示账号）；题包 456 文件。

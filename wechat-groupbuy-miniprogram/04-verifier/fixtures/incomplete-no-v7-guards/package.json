@@ -1,0 +1,9 @@
+{
+  "name": "tikan-groupbuy",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "demo": "node demo.js",
+    "test": "node ../04-verifier/verifier.js ."
+  }
+}

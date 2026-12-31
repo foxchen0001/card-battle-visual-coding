@@ -1,0 +1,3 @@
+<view class="page"><view class="hero"><view class="hero-title">欢迎来到巷子口团购</view><view class="hero-sub">登录后就能下单自提啦</view></view>
+  <view class="card"><input class="input" placeholder="手机号" value="{{phone}}" bindinput="onPhone"/><input class="input" password placeholder="密码" bindinput="onPassword"/>
+  <button class="btn btn-block" bindtap="login">登录</button><view class="desc center">演示账号 13800000001 / demo123（合成数据）</view></view></view>

@@ -1,0 +1,140 @@
+
+// 梯坎团长·巷子口自提点 — 核心业务逻辑（纯 JS，零依赖，可在 Node 与小程序中运行）
+// 原创代码，合成数据。库存扣减与幂等在同一同步临界区完成，避免并发超卖。
+'use strict';
+const ORDER_FLOW = { pending_pay:['paid','cancelled'], paid:['picking','refunding'], picking:['ready'], ready:['picked'], refunding:['refunded'], cancelled:[], picked:[], refunded:[] };
+const STATUS_TEXT = { pending_pay:'待付款', paid:'已付款·等团长备货', picking:'团长正在分拣', ready:'已到自提点·请来取', picked:'已自提', cancelled:'已取消', refunding:'退款中', refunded:'已退款' };
+function seedData(){
+  return {
+    pickupPoint:{ id:'pp-tikan-01', name:'梯坎团长·巷子口自提点', address:'山城老街 3 巷口（梯坎边小卖部旁）', openHours:'07:00-21:00', leader:'团长阿梅' },
+    products:[
+      {id:'p1',name:'高山脆李 1kg',priceCents:1290,stock:20,unit:'盒',tag:'今日开团',desc:'脆甜多汁，巷子口现摘直送'},
+      {id:'p2',name:'手工红糖糍粑 8个',priceCents:990,stock:5,unit:'袋',tag:'库存紧张',desc:'糯米现打，红糖单独小包'},
+      {id:'p3',name:'土鸡蛋 30枚',priceCents:2590,stock:12,unit:'板',tag:'',desc:'农家散养，破损包赔'},
+      {id:'p4',name:'老坛泡菜 500g',priceCents:790,stock:0,unit:'坛',tag:'已售罄',desc:'萝卜豇豆双拼，下饭一绝'},
+      {id:'p5',name:'现磨豆浆粉 400g',priceCents:1590,stock:30,unit:'罐',tag:'',desc:'无添加，热水一冲就好'},
+      {id:'p6',name:'梯坎腊肉 500g',priceCents:4990,stock:3,unit:'块',tag:'库存紧张',desc:'柏枝烟熏，年味十足'}
+    ],
+    users:[{id:'u1',phone:'13800000001',nickname:'小巷居民',password:'demo123'},{id:'u2',phone:'13800000002',nickname:'梯坎邻居',password:'demo456'}],
+    addresses:[{id:'a1',userId:'u1',name:'小巷居民',phone:'13800000001',detail:'老街3巷5号2楼',isDefault:true},{id:'a2',userId:'u2',name:'梯坎邻居',phone:'13800000002',detail:'老街5巷1号',isDefault:true}],
+    coupons:[{code:'TIKAN5',thresholdCents:5000,discountCents:500,label:'满50减5'},{code:'NEW3',thresholdCents:3000,discountCents:300,label:'满30减3'}],
+    groupBuy:{targetOrders:3,deadlineIso:null,label:'今日团'},
+    pickupSlots:[{id:'07-09',label:'早上 7-9 点',capacity:2},{id:'11-13',label:'中午 11-13 点',capacity:2},{id:'17-19',label:'傍晚 17-19 点',capacity:2},{id:'19-21',label:'晚上 19-21 点',capacity:2}]
+  };
+}
+function createStore(seed){
+  const data = JSON.parse(JSON.stringify(seed||seedData()));
+  const products = new Map(data.products.map(p=>[p.id,{...p}]));
+  const users = new Map(data.users.map(u=>[u.id,{...u}]));
+  const addresses = data.addresses.map(a=>({...a}));
+  const orders = new Map(); const idempotency = new Map(); let seq=0;
+  const coupons = new Map((data.coupons||[]).map(c=>[c.code,{...c}]));
+  const pickupSlots = (data.pickupSlots||[]).map(s=>({...s}));
+  const sessions = new Map(); const loginFails = new Map(); // phone -> {count, lockedUntil}
+  const groupBuyRef=data.groupBuy||{targetOrders:3,deadlineIso:null,label:'今日团'}; let groupClosed=false;
+  function listProducts(){ return [...products.values()].map(p=>({...p, soldOut:p.stock<=0, lowStock:p.stock>0&&p.stock<=5, priceYuan:(p.priceCents/100).toFixed(2)})); }
+  function getProduct(id){ const p=products.get(id); return p?{...p}:null; }
+  function cartTotal(cart){ let cents=0,count=0; for(const it of cart||[]){ const p=products.get(it.productId); if(!p) throw err('PRODUCT_NOT_FOUND','商品不存在：'+it.productId); if(!Number.isInteger(it.qty)||it.qty<=0||it.qty>9999) throw err('BAD_QTY','数量不对，至少买 1 件、最多 9999 件'); cents+=p.priceCents*it.qty; count+=it.qty; } return {totalCents:cents,totalYuan:(cents/100).toFixed(2),count}; }
+  function err(code,msg){ const e=new Error(msg); e.code=code; e.userMessage=msg; return e; }
+  const clone=o=>JSON.parse(JSON.stringify(o));
+  // 登录模块（既有模块，多轮修改必须保留）
+  function login(phone,password,nowIso){ phone=String(phone||'').trim(); const now=nowIso?new Date(nowIso).getTime():Date.now();
+    const rec=loginFails.get(phone); if(rec&&rec.lockedUntil&&now<rec.lockedUntil) throw err('LOGIN_LOCKED','试错太多次了，先等 10 分钟再登录');
+    const u=[...users.values()].find(x=>x.phone===phone);
+    if(!u||u.password!==password){ const r=rec||{count:0,lockedUntil:0}; if(r.lockedUntil&&now>=r.lockedUntil){r.count=0;r.lockedUntil=0;} r.count++; if(r.count>=5){r.lockedUntil=now+10*60000;r.count=0;} loginFails.set(phone,r); throw err('LOGIN_FAILED','手机号或密码不对，再检查一下'); }
+    loginFails.delete(phone);
+    // 第7轮: token 不可预测(随机段,不含用户id/序号),带过期;logout 立即失效
+    let rand=''; const g=globalThis.crypto; if(g&&g.getRandomValues){ const buf=new Uint8Array(16); g.getRandomValues(buf); rand=[...buf].map(b=>b.toString(16).padStart(2,'0')).join(''); }
+    else { for(let i=0;i<32;i++) rand+='0123456789abcdef'[Math.floor(Math.random()*16)]; }
+    const token='tok-'+rand; sessions.set(token,{userId:u.id,expiresAt:now+7*24*3600000}); return {token,user:{id:u.id,phone:u.phone,nickname:u.nickname}}; }
+  function userByToken(token,nowIso){ const sess=sessions.get(token); if(!sess) return null; const now=nowIso?new Date(nowIso).getTime():Date.now(); if(now>=sess.expiresAt){ sessions.delete(token); return null; } const u=users.get(sess.userId); return u?{id:u.id,phone:u.phone,nickname:u.nickname}:null; }
+  function logout(token){ return sessions.delete(token); }
+  // 地址模块（既有模块，多轮修改必须保留）
+  function listAddresses(userId){ return addresses.filter(a=>a.userId===userId).map(a=>({...a})); }
+  function addAddress(userId,addr){ const name=String((addr&&addr.name)||'').trim(),phone=String((addr&&addr.phone)||'').trim(),detail=String((addr&&addr.detail)||'').trim(); if(!name||!detail) throw err('BAD_ADDRESS','姓名和详细地址都要填，不能只填空格'); if(!/^1\d{10}$/.test(phone)) throw err('BAD_ADDRESS','手机号要填 11 位数字，再检查一下'); const a={id:'a'+(++seq)+Date.now().toString(36),userId,name,phone,detail,isDefault:!!addr.isDefault}; if(a.isDefault) addresses.forEach(x=>{if(x.userId===userId)x.isDefault=false;}); addresses.push(a); return {...a}; }
+  function setDefaultAddress(userId,addressId){ let found=false; addresses.forEach(a=>{ if(a.userId===userId){ a.isDefault=(a.id===addressId); if(a.isDefault)found=true; } }); if(!found) throw err('ADDRESS_NOT_FOUND','没找到这个地址'); return listAddresses(userId); }
+  function deleteAddress(userId,addressId){ const i=addresses.findIndex(a=>a.userId===userId&&a.id===addressId); if(i<0) throw err('ADDRESS_NOT_FOUND','没找到这个地址'); const [gone]=addresses.splice(i,1); if(gone.isDefault){ const rest=addresses.filter(a=>a.userId===userId); if(rest.length) rest[0].isDefault=true; } return listAddresses(userId); }
+  function listCoupons(){ return [...coupons.values()].map(c=>({...c})); }
+  // 报价预览：与 checkout 同一优惠规则，页面先预览、提交再复核，金额全程整数分
+  function quote(cart,couponCode){ const t=cartTotal(cart); let discountCents=0,coupon=null;
+    if(couponCode){ couponCode=String(couponCode).trim().toUpperCase(); coupon=coupons.get(couponCode); if(!coupon) throw err('COUPON_INVALID','这张券不对，检查一下券码');
+      if(t.totalCents<coupon.thresholdCents) throw err('COUPON_THRESHOLD',`这张券要满 ${(coupon.thresholdCents/100).toFixed(0)} 元才能用，还差 ${((coupon.thresholdCents-t.totalCents)/100).toFixed(2)} 元`);
+      discountCents=Math.min(coupon.discountCents,t.totalCents); }
+    const payableCents=t.totalCents-discountCents;
+    return {...t,discountCents,discountYuan:(discountCents/100).toFixed(2),payableCents,payableYuan:(payableCents/100).toFixed(2),couponCode:coupon?coupon.code:null}; }
+  function slotUsed(slotId){ return [...orders.values()].filter(o=>o.pickupSlot===slotId&&o.status!=='cancelled'&&o.status!=='refunded'&&o.status!=='refunding').length; }
+  // 下单：幂等键 + 库存原子扣减（同步临界区内先校验全部、再统一扣减，任一不足整单拒绝不扣任何库存）
+  function checkout(opts){
+    const {userId,cart,idempotencyKey,addressId,couponCode,pickupSlot} = opts||{};
+    if(!idempotencyKey) throw err('MISSING_IDEMPOTENCY_KEY','下单要带幂等键，防止重复点出两单');
+    const idemKey=userId+'::'+idempotencyKey;
+    // 第7轮: 幂等键绑定请求指纹,同键不同购物车/券/时段是冲突而非静默返回旧单
+    const fingerprint=JSON.stringify({cart:(cart||[]).map(i=>[i.productId,i.qty]).sort(),addressId:addressId||null,couponCode:couponCode?String(couponCode).trim().toUpperCase():null,pickupSlot:pickupSlot||null});
+    if(idempotency.has(idemKey)){ const prev=idempotency.get(idemKey); if(prev.fingerprint!==fingerprint) throw err('IDEMPOTENCY_CONFLICT','这个下单号已经用在另一单上了，刷新页面重新下单'); return {...clone(orders.get(prev.orderId)), duplicated:true}; }
+    // 第6轮: 截团后禁止新下单(已解散/已成团关闭/已过截团时间),防解散后又下出无团订单
+    const nowMs=(opts&&opts.nowIso)?new Date(opts.nowIso).getTime():Date.now();
+    if(groupClosed||(groupBuyRef.deadlineIso&&Number.isFinite(nowMs)&&nowMs>=new Date(groupBuyRef.deadlineIso).getTime())) throw err('GROUP_CLOSED','这一团已经截团了，等下一团再下单吧');
+    if(!users.has(userId)) throw err('USER_NOT_FOUND','请先登录再下单');
+    if(!cart||!cart.length) throw err('EMPTY_CART','购物车是空的，先去挑点东西吧');
+    if(addressId && !addresses.some(a=>a.id===addressId&&a.userId===userId)) throw err('ADDRESS_NOT_FOUND','收货地址不对，重新选一个');
+    // 合并同商品行，防止拆行绕过库存校验
+    for(const it of cart){ if(!Number.isInteger(it.qty)||it.qty<=0||it.qty>9999) throw err('BAD_QTY','数量不对，至少买 1 件、最多 9999 件'); }
+    const merged=new Map(); for(const it of cart){ merged.set(it.productId,(merged.get(it.productId)||0)+it.qty); }
+    for(const [pid,qty] of merged){ const p=products.get(pid); if(!p) throw err('PRODUCT_NOT_FOUND','商品不存在：'+pid); if(!Number.isInteger(qty)||qty<=0) throw err('BAD_QTY','数量不对，至少买 1 件'); if(p.stock<qty) throw err('OUT_OF_STOCK',`「${p.name}」只剩 ${p.stock} ${p.unit}了，少买一点或等下一团`); }
+    // 优惠券与自提时段也在扣减前校验：任一不过整单拒绝、不扣库存（原子性延伸到券/时段）
+    const mergedCart=[...merged].map(([pid,qty])=>({productId:pid,qty}));
+    const q=quote(mergedCart,couponCode||null);
+    // 第7轮: 券每人限用一次(取消/退款完成的订单释放券,退款中仍占用防套券)
+    if(q.couponCode&&[...orders.values()].some(o=>o.userId===userId&&o.couponCode===q.couponCode&&o.status!=='cancelled'&&o.status!=='refunded')) throw err('COUPON_USED','这张券你已经用过了，换一张或不用券下单');
+    let slot=null;
+    if(pickupSlot){ slot=pickupSlots.find(s=>s.id===pickupSlot); if(!slot) throw err('BAD_PICKUP_SLOT','自提时间不对，重新选一个');
+      if(slotUsed(pickupSlot)>=slot.capacity) throw err('SLOT_FULL',`「${slot.label}」这个时间段满了，换个时间来取吧`); }
+    // 校验全过后统一扣减（无 await，Node/小程序单线程内原子）
+    for(const [pid,qty] of merged){ products.get(pid).stock-=qty; }
+    const items=[...merged].map(([pid,qty])=>{const p=products.get(pid);return {productId:pid,name:p.name,priceCents:p.priceCents,qty,subtotalCents:p.priceCents*qty};});
+    const totalCents=items.reduce((s,i)=>s+i.subtotalCents,0);
+    const order={id:'ord-'+(++seq).toString().padStart(4,'0'),userId,addressId:addressId||null,items,totalCents,totalYuan:(totalCents/100).toFixed(2),status:'pending_pay',statusText:STATUS_TEXT.pending_pay,pickupPoint:data.pickupPoint,couponCode:q.couponCode,discountCents:q.discountCents,discountYuan:q.discountYuan,payableCents:q.payableCents,payableYuan:q.payableYuan,pickupSlot:slot?slot.id:null,pickupSlotLabel:slot?slot.label:null,restocked:false,pickupCode:String(100000+((seq*7919+104729)%900000)),history:[{status:'pending_pay',at:new Date().toISOString(),note:'订单已创建，等付款'}],createdAt:new Date().toISOString()};
+    orders.set(order.id,order); idempotency.set(idemKey,{orderId:order.id,fingerprint});
+    return {...clone(order),duplicated:false};
+  }
+  function transitionOrder(orderId,next,note){
+    const o=orders.get(orderId); if(!o) throw err('ORDER_NOT_FOUND','没找到这个订单');
+    if(!(ORDER_FLOW[o.status]||[]).includes(next)) throw err('BAD_TRANSITION',`订单现在是「${STATUS_TEXT[o.status]}」，不能直接变成「${STATUS_TEXT[next]||next}」`);
+    o.status=next; o.statusText=STATUS_TEXT[next];
+    let extra='';
+    if((next==='cancelled'||next==='refunded')&&!o.restocked){ o.items.forEach(i=>{ const p=products.get(i.productId); if(p) p.stock+=i.qty; }); o.restocked=true; extra='，库存已回补'; }
+    o.history.push({status:next,at:new Date().toISOString(),note:(note||STATUS_TEXT[next])+extra});
+    return clone(o);
+  }
+  // 自提核销：只有待自提状态+取货码正确才能核销，错码不改变状态
+  function verifyPickup(orderId,code){ const o=orders.get(orderId); if(!o) throw err('ORDER_NOT_FOUND','没找到这个订单');
+    if(o.status!=='ready') throw err('BAD_TRANSITION',`订单现在是「${STATUS_TEXT[o.status]}」，还不能核销自提`);
+    if(String(code)!==o.pickupCode) throw err('PICKUP_CODE_WRONG','取货码不对，再对一下订单详情里的码');
+    return transitionOrder(orderId,'picked','团长核销取货码，自提完成'); }
+  // 超时关单：待付款超时自动取消+回补库存+释放时段；重复调用幂等（已关的不再处理）
+  function closeExpiredOrders(nowIso,timeoutMinutes){ const now=nowIso?new Date(nowIso).getTime():Date.now(); if(!Number.isFinite(now)) throw err('BAD_TIME','时间不对，检查一下再试'); const mins=timeoutMinutes==null?30:timeoutMinutes; if(!Number.isFinite(mins)||mins<0) throw err('BAD_TIMEOUT','超时分钟数不能是负数'); const limit=mins*60000; const closed=[];
+    [...orders.values()].forEach(o=>{ if(o.status==='pending_pay'&&now-new Date(o.createdAt).getTime()>=limit){ transitionOrder(o.id,'cancelled','超时未付款，自动关单'); closed.push(o.id); } });
+    return closed; }
+  // 成团判定（第5轮）：已付款类订单计入参团；截团未达标自动解散——待付款取消回补、已付款进退款中，重复调用幂等
+  const groupBuy=groupBuyRef;
+  function groupStatus(){ const joined=[...orders.values()].filter(o=>['paid','picking','ready','picked'].includes(o.status)).length;
+    const pending=[...orders.values()].filter(o=>o.status==='pending_pay').length;
+    return {label:groupBuy.label||'今日团',targetOrders:groupBuy.targetOrders,joinedOrders:joined,pendingOrders:pending,formed:joined>=groupBuy.targetOrders,deadlineIso:groupBuy.deadlineIso||null,closed:groupClosed}; }
+  function closeGroupBuy(nowIso){ const st=groupStatus(); const now=nowIso?new Date(nowIso).getTime():Date.now();
+    if(!Number.isFinite(now)) throw err('BAD_TIME','时间不对，检查一下再试');
+    if(!groupBuy.deadlineIso||now<new Date(groupBuy.deadlineIso).getTime()) return {...st,action:'waiting',dissolvedIds:[]};
+    if(st.formed){ groupClosed=true; return {...groupStatus(),action:'formed',dissolvedIds:[]}; }
+    const dissolvedIds=[];
+    [...orders.values()].forEach(o=>{ if(o.status==='pending_pay'){ transitionOrder(o.id,'cancelled','未成团，自动取消并回补库存'); dissolvedIds.push(o.id); }
+      else if(o.status==='paid'){ transitionOrder(o.id,'refunding','未成团，自动退款'); dissolvedIds.push(o.id); } });
+    groupClosed=true; return {...groupStatus(),action:'dissolved',dissolvedIds}; }
+  function getOrder(id,userId){ const o=orders.get(id); if(!o) return null; if(userId&&o.userId!==userId) return null; return clone(o); }
+  // 再来一单(第6轮): 按原单商品重新下单,现价快照/现库存校验/新幂等键;不带旧券与旧时段;只能重下自己的单
+  function reorderOrder(orderId,opts){ const {userId,idempotencyKey,addressId,pickupSlot,nowIso}=opts||{};
+    const src=orders.get(orderId); if(!src||(userId&&src.userId!==userId)) throw err('ORDER_NOT_FOUND','没找到这个订单');
+    let addr=addressId||src.addressId; if(addr&&!addresses.some(a=>a.id===addr&&a.userId===src.userId)){ const d=addresses.find(a=>a.userId===src.userId&&a.isDefault)||addresses.find(a=>a.userId===src.userId); addr=d?d.id:null; }
+    return checkout({userId:src.userId,cart:src.items.map(i=>({productId:i.productId,qty:i.qty})),idempotencyKey,addressId:addr,pickupSlot:pickupSlot||null,nowIso}); }
+  function listOrders(userId){ return [...orders.values()].filter(o=>o.userId===userId).map(o=>JSON.parse(JSON.stringify(o))); }
+  return {listProducts,getProduct,cartTotal,quote,listCoupons,get pickupSlots(){return pickupSlots.map(s=>({...s}));},login,userByToken,listAddresses,addAddress,setDefaultAddress,deleteAddress,checkout,transitionOrder,verifyPickup,closeExpiredOrders,groupStatus,closeGroupBuy,getOrder,reorderOrder,listOrders,logout,get pickupPoint(){return {...data.pickupPoint};},ORDER_FLOW,STATUS_TEXT};
+}
+module.exports={createStore,seedData,ORDER_FLOW,STATUS_TEXT};

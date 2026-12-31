@@ -19,10 +19,29 @@ function createStore(seed){
     listAddresses:uid=>addresses.filter(a=>a.userId===uid).map(a=>({...a})),
     addAddress(uid,addr){if(!addr||!addr.name||!addr.phone||!addr.detail)throw err('BAD_ADDRESS','地址要填全');const a={id:'a-new-'+(++seq),userId:uid,...addr};addresses.push(a);return{...a};},
     setDefaultAddress(uid,aid){let f=false;addresses.forEach(a=>{if(a.userId===uid){a.isDefault=a.id===aid;if(a.isDefault)f=true;}});if(!f)throw err('ADDRESS_NOT_FOUND','没找到地址');return addresses.filter(a=>a.userId===uid);},
+    deleteAddress(){ throw err('NOT_IMPLEMENTED','TODO：删默认地址顺延还没实现'); },
+    quote(){ throw err('NOT_IMPLEMENTED','TODO：满减券报价还没实现'); },
+    listCoupons:()=>[], pickupSlots:[],
     // TODO(第1轮): 实现 checkout —— 校验库存、原子扣减、幂等键、生成订单
     checkout(){ throw err('NOT_IMPLEMENTED','TODO：下单还没实现'); },
-    // TODO(第2轮): 实现 transitionOrder 状态机合法性校验
+    // TODO(第2轮): 实现 transitionOrder 状态机合法性校验；第4轮：取消/退款回补库存只回一次
     transitionOrder(){ throw err('NOT_IMPLEMENTED','TODO：订单状态流转还没实现'); },
+    verifyPickup(){ throw err('NOT_IMPLEMENTED','TODO：自提核销还没实现'); },
+    closeExpiredOrders(){ throw err('NOT_IMPLEMENTED','TODO：超时关单还没实现'); },
+    // TODO(第5轮): 成团判定 groupStatus / 未成团截团解散 closeGroupBuy（待付款取消回补、已付款进退款、重复调用幂等）
+    groupStatus(){ throw err('NOT_IMPLEMENTED','TODO：成团判定还没实现'); },
+    closeGroupBuy(){ throw err('NOT_IMPLEMENTED','TODO：截团解散还没实现'); },
+    // TODO(第6轮): 截团后禁止下单 GROUP_CLOSED / 订单用户隔离 / 再来一单 reorderOrder / 时段自提点封装拷贝
+    // TODO(第7轮): 券每人限用一次 COUPON_USED / 幂等键指纹冲突 IDEMPOTENCY_CONFLICT / token随机不可预测+logout+过期 / 登录试错锁定 LOGIN_LOCKED / 拆行小数数量拒绝 / 退款中释放时段 / 再来一单地址回退
+    // TODO(第8轮): 对抗守卫——设默认失败保留原默认/坏时间BAD_TIME/取货码随机+试错锁定重置/畸形购物车BAD_CART/券预览带userId/注入时间一致/坏种子BAD_SEED
+    // TODO(第9轮): 幂等键字符串守卫/再来一单带userId/种子完整性/解散覆盖分拣待自提/凭证类型伪装拒绝
+    // TODO(第10轮): 种子顶层形状BAD_SEED/券码规范化/登录地址类型严格/购物车与地址资源上限/空白券视为不用券/指纹合并规范化/天量超时与坏备注拒绝
+    resetPickupCode(){ throw err('NOT_IMPLEMENTED','TODO：重置取货码还没实现'); },
+    logout(){ throw err('NOT_IMPLEMENTED','TODO：退出登录还没实现'); },
+    reorderOrder(){ throw err('NOT_IMPLEMENTED','TODO：再来一单还没实现'); },
+    // TODO(第5轮): 成团判定 groupStatus / 未成团截团解散 closeGroupBuy（待付款取消回补、已付款进退款、重复调用幂等）
+    groupStatus(){ throw err('NOT_IMPLEMENTED','TODO：成团判定还没实现'); },
+    closeGroupBuy(){ throw err('NOT_IMPLEMENTED','TODO：截团解散还没实现'); },
     getOrder:()=>null, listOrders:()=>[]
   };
 }

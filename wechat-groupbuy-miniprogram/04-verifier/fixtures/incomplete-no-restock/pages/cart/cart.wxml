@@ -1,0 +1,6 @@
+<view class="page"><view class="title">购物车</view>
+  <view class="empty" wx:if="{{items.length===0}}"><view class="empty-emoji">🧺</view><view>篮子还是空的</view><view class="desc">去首页看看今天开团的好东西吧</view><button class="btn" bindtap="goIndex">去逛逛</button></view>
+  <view class="card" wx:for="{{items}}" wx:key="productId"><view class="row"><text class="name">{{item.name}}</text><text class="price">¥{{item.subtotalYuan}}</text></view>
+  <view class="row"><text class="desc">¥{{item.priceYuan}}/件</text><view class="stepper"><button bindtap="dec" data-id="{{item.productId}}">−</button><text>{{item.qty}}</text><button bindtap="inc" data-id="{{item.productId}}">＋</button></view></view></view>
+  <view class="card" wx:if="{{items.length}}"><view class="row"><text>合计</text><text class="price big">¥{{totalYuan}}</text></view><button class="btn btn-block" bindtap="goCheckout">去下单</button></view>
+</view>

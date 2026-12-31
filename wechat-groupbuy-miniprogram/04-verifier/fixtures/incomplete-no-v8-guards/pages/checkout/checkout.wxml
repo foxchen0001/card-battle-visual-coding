@@ -1,0 +1,10 @@
+<view class="page"><view class="title">确认下单</view>
+  <view class="card"><view class="name">自提点</view><view class="desc">梯坎团长 · 巷子口自提点（老街3巷口）· 07:00-21:00</view></view>
+  <view class="card"><view class="name">收货地址</view><view class="desc" wx:if="{{address}}">{{address.name}} {{address.phone}} · {{address.detail}}</view><view class="desc" wx:else>还没选地址，点下面选一个</view><button class="btn-ghost" bindtap="goAddress">选择地址</button></view>
+  <view class="card" wx:for="{{items}}" wx:key="productId"><view class="row"><text>{{item.name}} ×{{item.qty}}</text><text>¥{{item.subtotalYuan}}</text></view></view>
+  <view class="card"><view class="name">自提时间</view><view class="slots"><view class="slot {{pickupSlot===item.id?'on':''}}" wx:for="{{slots}}" wx:key="id" bindtap="chooseSlot" data-id="{{item.id}}">{{item.label}}</view></view>
+  <view class="name" style="margin-top:20rpx">优惠券</view><input class="input" placeholder="有券码就填，如 TIKAN5（满50减5）" value="{{couponCode}}" bindinput="onCoupon"/><view class="coupon-msg" wx:if="{{couponMsg}}">{{couponMsg}}</view></view>
+  <view class="card"><view class="row"><text>商品合计</text><text>¥{{totalYuan}}</text></view><view class="row" wx:if="{{discountYuan!=='0.00'}}"><text>优惠券</text><text class="discount">-¥{{discountYuan}}</text></view><view class="row total"><text>应付合计</text><text class="price big">¥{{payableYuan}}</text></view>
+  <button class="btn btn-block {{submitting?'btn-disabled':''}}" disabled="{{submitting}}" bindtap="submit">{{submitting?'正在下单，别重复点…':'确认下单'}}</button>
+  <view class="desc center">点一次就好，网络慢也别连点，系统会防重复下单</view></view>
+</view>

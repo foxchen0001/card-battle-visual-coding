@@ -1,4 +1,4 @@
-.page{padding:24rpx;background:#FFF8F0;min-height:100vh;box-sizing:border-box}
+.page{padding:24rpx;background:linear-gradient(180deg,#FFF3E4,#FFF8F0 320rpx);min-height:100vh;box-sizing:border-box}
 .hero{background:linear-gradient(135deg,#E86A33,#F2A03D);border-radius:24rpx;padding:36rpx 28rpx;color:#fff;margin-bottom:24rpx}
 .hero-title{font-size:40rpx;font-weight:700}.hero-sub{font-size:26rpx;opacity:.92;margin-top:8rpx}.hero-tip{font-size:24rpx;opacity:.85;margin-top:12rpx}
 .title{font-size:38rpx;font-weight:700;color:#5B3A29;margin:8rpx 0 24rpx}
@@ -18,3 +18,21 @@
 .center{text-align:center}.total{border-top:2rpx dashed #F0E2D6;padding-top:16rpx;margin-top:12rpx}
 .timeline{margin-top:12rpx}.tl-item{display:flex;gap:16rpx;padding:12rpx 0;border-left:4rpx solid #F2C9A4;margin-left:10rpx;padding-left:24rpx;position:relative}
 .tl-dot{width:18rpx;height:18rpx;border-radius:50%;background:#E86A33;position:absolute;left:-11rpx;top:20rpx}
+
+/* v4 界面升级：状态徽标/库存条/时段选择/优惠券/空状态 */
+.tag.ok{background:#E3F4E5;color:#2E7D32}.tag.blue{background:#E1EEFC;color:#1D6FB8}
+.card{border:2rpx solid #FBEADB}
+.hero{box-shadow:0 12rpx 32rpx rgba(232,106,51,.28)}
+.navrow{display:flex;gap:20rpx;margin-bottom:24rpx}.navitem{flex:1;background:#fff;border:2rpx solid #FBEADB;border-radius:20rpx;padding:24rpx;box-shadow:0 4rpx 16rpx rgba(180,110,60,.08)}
+.nav-title{font-size:30rpx;font-weight:700;color:#5B3A29}.nav-sub{font-size:24rpx;color:#9A8578;margin-top:6rpx}
+.stockbar{height:12rpx;background:#F6E7D8;border-radius:999rpx;margin:10rpx 0 4rpx;overflow:hidden}
+.stockfill{height:100%;background:linear-gradient(90deg,#F2A03D,#E86A33);border-radius:999rpx}
+.stockfill.low{background:linear-gradient(90deg,#E86A33,#D64541)}
+.slots{display:flex;flex-wrap:wrap;gap:16rpx;margin-top:12rpx}
+.slot{border:2rpx solid #F0E2D6;color:#5B3A29;border-radius:999rpx;padding:12rpx 24rpx;font-size:26rpx;background:#fff}
+.slot.on{background:#E86A33;border-color:#E86A33;color:#fff;font-weight:700}
+.discount{color:#2E7D32;font-weight:700}
+.coupon-msg{color:#2E7D32;font-size:24rpx;margin-top:8rpx}
+.btn-danger-ghost{background:#FFF0E2;color:#D64541;border-radius:999rpx;font-size:24rpx;margin-top:10rpx}
+.empty{background:#fff;border:2rpx dashed #F2C9A4;border-radius:24rpx;margin-top:24rpx}
+.tl-item:last-child{border-left-color:transparent}

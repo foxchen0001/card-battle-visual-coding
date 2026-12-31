@@ -13,4 +13,8 @@ const o2=s.checkout({userId:'u1',cart,idempotencyKey:'demo-1',addressId:'a1'});
 console.log('下单:',o1.id,'¥'+o1.totalYuan,o1.statusText,'| 重复点同一单:',o2.id===o1.id,'duplicated='+o2.duplicated,'| p1库存:',s.getProduct('p1').stock);
 try{ s.checkout({userId:'u1',cart:[{productId:'p6',qty:99}],idempotencyKey:'demo-2'}); }catch(e){ console.log('超卖拦截:',e.code,e.message); }
 ['paid','picking','ready','picked'].forEach(n=>console.log('状态流转→',s.transitionOrder(o1.id,n).statusText));
+const o3=s.checkout({userId:'u1',cart:[{productId:'p6',qty:1}],idempotencyKey:'demo-3',couponCode:'NEW3',pickupSlot:'17-19'});
+console.log('用券下单:',o3.id,'商品¥'+o3.totalYuan,'券减¥'+o3.discountYuan,'实付¥'+o3.payableYuan,'自提',o3.pickupSlotLabel);
+s.transitionOrder(o3.id,'cancelled');console.log('取消回补:p6库存回到',s.getProduct('p6').stock);
+console.log('成团进度:',JSON.stringify(s.groupStatus()));
 console.log('订单时间线:',s.getOrder(o1.id).history.map(h=>h.status).join(' → '));

@@ -1,0 +1,18 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/cart/cart",
+    "pages/checkout/checkout",
+    "pages/orders/orders",
+    "pages/order-detail/order-detail",
+    "pages/login/login",
+    "pages/address/address"
+  ],
+  "window": {
+    "navigationBarTitleText": "梯坎团长·巷子口自提点",
+    "navigationBarBackgroundColor": "#E86A33",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#FFF8F0"
+  },
+  "style": "v2"
+}
